@@ -55,7 +55,7 @@ test('starts offline with plain paper and locally loaded fonts; preferences pres
   });
   await page.reload();
   await expect(page).toHaveTitle('Team Bouma Card Generator');
-  await expect(page.locator('#font')).toHaveValue('Caveat');
+  await expect(page.locator('#font')).toHaveValue('Homemade Apple');
   await expect(page.locator('#ink')).toHaveValue('#163b69');
   await expect(page.locator('#handwriting')).toHaveCSS(
     'background-color',
@@ -67,7 +67,7 @@ test('starts offline with plain paper and locally loaded fonts; preferences pres
   );
   await page.locator('#message').fill('One-off note');
   await page.locator('summary').click();
-  await page.locator('#font').selectOption('Homemade Apple');
+  await page.locator('#font').selectOption('Caveat');
   await page.locator('#ink').fill('#112233');
   await expect(page.locator('#handwriting')).toHaveCSS(
     'color',
@@ -76,14 +76,14 @@ test('starts offline with plain paper and locally loaded fonts; preferences pres
   await expect(page.locator('#message')).toHaveValue('One-off note');
   expect(
     await page.evaluate(async () => {
-      const f = await document.fonts.load('18pt "Homemade Apple"');
+      const f = await document.fonts.load('18pt "Caveat"');
       return f[0].status;
     })
   ).toBe('loaded');
   expect(remote).toEqual([]);
   page.on('dialog', (d) => d.accept());
   await page.reload();
-  await expect(page.locator('#font')).toHaveValue('Homemade Apple');
+  await expect(page.locator('#font')).toHaveValue('Caveat');
   expect(
     await page.evaluate(() => localStorage.getItem('bouma.cards.v1'))
   ).not.toContain('One-off note');
