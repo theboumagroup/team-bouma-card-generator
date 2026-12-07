@@ -11,7 +11,7 @@ import {
 } from './export.js';
 const $ = (id) => document.getElementById(id);
 const defaults = {
-  font: 'Caveat',
+  font: 'Homemade Apple',
   size: 18,
   ink: '#163b69',
   letter: 0,
