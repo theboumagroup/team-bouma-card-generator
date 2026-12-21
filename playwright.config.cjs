@@ -11,7 +11,7 @@ module.exports = defineConfig({
       : {}
   },
   webServer: {
-    command: 'npm run build && node_modules/.bin/serve . -l 5010',
+    command: 'npm run build && node node_modules/serve/bin/serve.js . -l 5010',
     url: 'http://127.0.0.1:5010',
     reuseExistingServer: false
   },

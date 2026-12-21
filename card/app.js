@@ -1,3 +1,4 @@
+import { mailingLines, setupPrinting } from './print.js';
 import { workingCopy, trackEdit, updateRecipient } from './personalization.js';
 import { load, save, validateTemplates, importTemplates } from './storage.js';
 import {
@@ -82,7 +83,7 @@ let selected = '',
 let copy = { text: '', fields: [] };
 const recipient = () => ({
   firstNames: $('names').value,
-  address: $('address').value
+  address: mailingLines().join('\n')
 });
 function renderOptions() {
   for (const id of ['template', 'managed-template']) {
@@ -143,7 +144,7 @@ $('message').addEventListener('input', () => {
   copy = trackEdit(copy, $('message').value);
   updatePreview();
 });
-for (const id of ['names', 'address'])
+for (const id of ['names', 'address', 'extra', 'city', 'province', 'postal'])
   $(id).addEventListener('input', () => {
     if (!workingDirty) {
       copy = workingCopy(base, recipient());
@@ -403,3 +404,5 @@ window.addEventListener('beforeunload', (e) => {
 });
 renderOptions();
 updatePreview();
+
+setupPrinting(capture, readSettings);
