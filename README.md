@@ -4,6 +4,10 @@ A standalone, local-first tool for handwritten thank-you cards. Choose a saved t
 
 Based on [Text to Handwriting by Saurabh Daware](https://github.com/saurabhdaware/text-to-handwriting). Original **MIT licence and Copyright (c) 2020 Saurabh Daware** are preserved in [LICENSE](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for library and font licences.
 
+## Office setup
+
+[Project status](STATUS.md) · [Windows installation and shortcuts](docs/WINDOWS_INSTALLATION.md) · [Backup and recovery](docs/RECOVERY.md) · [Maintenance guidance](AGENTS.md)
+
 ## Run locally for Word export or development
 
 Use Node 24 and npm 11 (tested). From this checkout:
