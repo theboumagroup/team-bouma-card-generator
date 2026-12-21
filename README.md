@@ -74,7 +74,7 @@ Original Cypress tests remain at `tests/generateImage.spec.js`, targeting `/lega
 
 ## Known limitations / physical acceptance
 
-- DOCX XML dimensions, single-section structure, image anchors, transparency, lack of printable text/headers/footers, a minimal single anchor paragraph, and resolution are tested. The Phase 1 Word output was physically tested by Mike. Mike also verified individual direct prints on the Canon and DYMO. The combined physical test is pending. XML checks cannot certify every Word version/driver.
+- DOCX XML dimensions, single-section structure, image anchors, transparency, lack of printable text/headers/footers, a minimal single anchor paragraph, and resolution are tested. The Phase 1 Word output was physically tested by Mike. Mike also verified individual direct prints on the Canon and DYMO. Mike confirmed that a single **Print Card & Label** click produced one correct card and one matching label. Both Windows queues cleared. XML checks cannot certify every Word version/driver.
 - Each export contains one anchored image on one logical card page. Word renders it as an image, not editable/selectable handwriting text. Long content is blocked, not split into extra cards.
 - Bundled fonts cover Latin text; other scripts require an appropriately licensed custom font. The original Hindi font remains only in the legacy fixture. Custom font upload is not persisted between sessions.
 - Legacy PDF/PNG controls remain in the regression fixture; the card workflow supports Word and optional direct printing. There is no card PDF export in Phase 1.
