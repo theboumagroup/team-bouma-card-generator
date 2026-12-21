@@ -38,22 +38,29 @@ function labelImage() {
         'Use a Canadian province abbreviation and postal code such as ON and L1N 1A1.'
       );
     const lines = [value('mailName'), ...mailingLines()];
-    for (let pt = 11; pt >= 8; pt -= 0.5) {
+    for (let pt = 15; pt >= 8; pt -= 0.5) {
       const px = (pt * 300) / 72;
       ctx.font = px + 'px Arial, sans-serif';
       const step = px * 1.25;
+      if (lines.length > 4 || lines.length * step > canvas.height) continue;
+      const metrics = lines.map((line) => ctx.measureText(line));
+      const top = -metrics[0].actualBoundingBoxAscent;
+      const bottom =
+        (lines.length - 1) * step + metrics.at(-1).actualBoundingBoxDescent;
+      const baseline = (canvas.height - bottom - top) / 2;
       if (
-        lines.length > 4 ||
-        lines.some((line) => ctx.measureText(line).width > 910)
-      )
-        continue;
-      lines.forEach((line, i) =>
-        ctx.fillText(
-          line,
-          10,
-          135 + (i - (lines.length - 1) / 2) * step + px * 0.34
-        )
-      );
+        metrics.some((m, i) => {
+          const y = baseline + i * step;
+          return (
+            m.width > 910 ||
+            m.actualBoundingBoxLeft > 8 ||
+            m.actualBoundingBoxRight > 918 ||
+            y - m.actualBoundingBoxAscent < 4 ||
+            y + m.actualBoundingBoxDescent > canvas.height - 4
+          );
+        })
+      ) continue;
+      lines.forEach((line, i) => ctx.fillText(line, 10, baseline + i * step));
       // Nominal stock at 600 dpi, with the driver image at its physical offset.
       preview.drawImage(canvas, 156, 68, 1860, 540);
       preview.canvas.setAttribute('aria-label', lines.join(', '));

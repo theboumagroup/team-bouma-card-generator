@@ -36,7 +36,7 @@ test('property never fills mailing address, four lines, sizing and overflow', as
 }) => {
   await fill(page);
   const hint = page.locator('#labelHint');
-  await expect(hint).toHaveText('Arial 11 pt');
+  await expect(hint).toHaveText('Arial 15 pt');
   await expect(page.locator('#labelPreview')).toHaveAttribute(
     'aria-label',
     /Whitby ON  L1N 1A1/
@@ -49,7 +49,7 @@ test('property never fills mailing address, four lines, sizing and overflow', as
   await page.fill('#address', '123 Example Avenue');
   await page.fill('#extra', 'Apartment 204');
   await page.fill('#mailName', 'Alex Li');
-  await expect(hint).toHaveText('Arial 11 pt');
+  await expect(hint).toHaveText('Arial 12.5 pt');
   await page.fill(
     '#mailName',
     'Example Property Management Corporation Canada'
