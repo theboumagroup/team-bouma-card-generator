@@ -8,9 +8,13 @@ Use Node 24, npm 11, Windows PowerShell 5.1 with Get-Printer and System.Drawing,
 4. Enter first names for the greeting and the full name or company separately. Only the current mailing fields feed the label and the optional {address} token. The property is reference only. Use a two-letter province and a Canadian postal code. Check both previews before selecting Print Card, Print Label or Print Card & Label.
 5. Check printers refreshes driver availability. If one submission fails, fix that queue, check again and use its individual button. For an uncertain result check both the Windows queue and physical output first. Never blindly resubmit both.
 
-Optional sign-in startup is off. After approval, create a shortcut in the current user's shell:startup folder targeting cmd.exe with arguments /k npm.cmd run print and Start in set to this checkout. Remove the shortcut to disable. The console holds the new link each session.
+The office desktop is configured to start the helper at Windows sign-in. Check for an existing helper before starting one manually. A fresh clone does not install shortcuts. See [office installation](WINDOWS_INSTALLATION.md) and [recovery instructions](RECOVERY.md).
 
 ## Stock and calibration
+
+On 21 December 2026 both queues and their identically named Windows x64 drivers were installed, normal and empty. Driver model 3 does not identify the vendor package release. Record the approved package source and release separately during recovery. Queue status alone cannot establish connectivity, loaded stock, scaling or physical alignment.
+
+[windows.ps1](../printing/windows.ps1) selects Canon by width 700 and height 1000 in hundredths of an inch and source name `Rear Tray`. It selects DYMO by paper name `30252 Address`. The earlier RawKind numbers 173 and 304 below are historical driver identifiers. They can vary on replacement drivers. Verify names, dimensions and printable bounds before relying on earlier calibration.
 
 - Canon TS700 series (same driver name), Rear Tray, native 7 by 10 inch portrait stock (kind 173), simplex at actual size. Load the card with the preprinted **"Thank You" side facing down**. Confirm driver scaling and borderless enlargement are off. The 600 DPI driver receives the same 1800 by 1200 transparent image as Word at 6 by 4 inches, starting 0.5 inches from the left and 5.5 from the top plus saved offsets. Both renderers reserve 5 extra CSS pixels at the inner left edge to accommodate handwriting overhang seen on Windows. Recheck wrapping on tight messages.
 - Use the README Word calibration procedure. Compare direct and Word output on folded stock. Positive offsets move right and down, up to 6 mm either way. Fix scaling in the driver first. A driver may refuse extreme offsets if they exceed printable bounds.
