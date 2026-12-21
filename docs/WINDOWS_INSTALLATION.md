@@ -28,13 +28,42 @@ The helper generates a new private link each session. Reopen via the shortcut or
 - **Port busy** — the development server uses the same port. Identify the owner first. Stop only a confirmed conflicting instance of this project. Keep other print automations and Windows defaults unchanged.
 - **Printer unavailable** — check the queues, media and driver form in [PRINTING.md](PRINTING.md). After a partial success retry just the failed output. If uncertain, inspect the queue and physical output first.
 
-## Local inventory still needed
+## Shortcut inventory and evidence
 
-The report confirmed shortcut behaviour but did not include the desktop launcher's target, arguments or supporting files. Before replacing the PC, inspect both shortcuts locally with Properties. Locate the actual user folders with these PowerShell commands.
+The operator supplied the Startup Target on 21 December 2026. It contains the launcher **inline**. The [shortcut generator](../scripts/Install-CardShortcuts.ps1) preserves that command with normal PowerShell and regex escaping. It also builds a matching Desktop command. No separate launcher file is needed at runtime for this pair.
+
+| Field | Team Bouma Printing | Team Bouma Cards |
+| --- | --- | --- |
+| Location | Current user's Startup folder above | Current user's DesktopDirectory (possibly OneDrive redirected), `Team Bouma Cards.lnk` |
+| Target executable | `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` | Same (reconstructed) |
+| Arguments | `-NoLogo -NoProfile -Command "<inline code>"`, initial `$open=$False` | Same command with `$open=$True` (reconstructed) |
+| Start in | `%USERPROFILE%\team-bouma-card-generator` | Same |
+| Run | Minimized | Minimized |
+
+The table gives the **recovery values**. Startup executable and arguments come from the supplied Target. Startup minimization and checkout location come from the installation report. Both Start in values follow from the checkout and the command's use of `$pwd.Path`. Neither shortcut's actual Start in field, the Desktop Target, its Run setting or any additional Desktop dependencies have been independently inspected. Preview the generator as described in [recovery](RECOVERY.md) for the full literal arguments, including the code inside the quotes.
+
+### How one helper serves both shortcuts
+
+1. PowerShell creates or opens the auto-reset event `Local\BoumaCardOpen5000`. Only the creator starts a child. A second Startup invocation exits. A second Desktop invocation signals the existing owner and exits. This coordinates cooperating launchers in one Windows session. It does not detect unrelated servers, manual npm invocations or other sessions. The loopback bind can still fail. Never assume another port owner is the helper.
+2. The owner starts `%ComSpec%` (normally `%SystemRoot%\System32\cmd.exe`) with `/d /c npm.cmd run print` in the current directory. [package.json](../package.json) runs `npm run build` via [scripts\build.mjs](../scripts/build.mjs), then `node printing/server.mjs`. The server loads `printing\windows.ps1` for driver checks and printing. All three files are relative to the checkout. The `v1.0` folder is the standard path for Windows PowerShell 5.1.
+3. The server generates 32 random bytes per process and prints its IPv4 loopback URL with a `#print=` fragment. PowerShell echoes stdout and retains only the matching URL line for opening (exact host and port above, root path, 64 lowercase hex digits). On a Desktop start or event signal it passes that line to `Start-Process`, which uses the default browser. Startup alone waits. Keep the console private. No saved URL, token file or lookup endpoint is required.
+4. [card\print.js](../card/print.js) removes the fragment from browser history and uses the in-memory token for authenticated requests. Reopen via Desktop after refresh. Restarting the server invalidates old links. This event prevents duplicate launches, not repeated print submissions.
+
+### Read-only check on the office PC
+
+Use Windows+R with `shell:startup` and `shell:desktop`. Right-click each shortcut, choose **Properties → Shortcut**, inspect **Target**, **Start in** and **Run**, then cancel. To separate arguments from the executable, use this locally in Windows PowerShell. It reads existing files without saving or running them. Inspect privately. Do not paste raw output into issues or logs.
 
 ```powershell
-[Environment]::GetFolderPath('DesktopDirectory')
-[Environment]::GetFolderPath('Startup')
+$ws = New-Object -ComObject WScript.Shell
+foreach ($pair in @(
+    @{ Folder='Startup'; Name='Team Bouma Printing.lnk' }
+    @{ Folder='DesktopDirectory'; Name='Team Bouma Cards.lnk' }
+)) {
+    $path = Join-Path ([Environment]::GetFolderPath($pair.Folder)) $pair.Name
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        $ws.CreateShortcut($path) | Format-List FullName,TargetPath,Arguments,WorkingDirectory,WindowStyle
+    } else { Write-Warning "Missing $path" }
+}
 ```
 
-Record the verified target, working directory, sanitized arguments, helper file locations and recreation steps here. Replace user-specific paths with environment variables. Review any launcher for private data before sharing. Until then use the [manual recovery route](RECOVERY.md) if the shortcut is missing.
+Compare against the preview. WindowStyle 7 means minimized, 1 normal. Follow any referenced files without executing them. Record sanitized differences and any extra dependencies in GitHub. A machine-local path may be redirected. Use the Windows folder APIs above to resolve it.

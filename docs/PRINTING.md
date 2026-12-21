@@ -8,7 +8,7 @@ Use Node 24, npm 11, Windows PowerShell 5.1 with Get-Printer and System.Drawing,
 4. Enter first names for the greeting and the full name or company separately. Only the current mailing fields feed the label and the optional {address} token. The property is reference only. Use a two-letter province and a Canadian postal code. Check both previews before selecting Print Card, Print Label or Print Card & Label.
 5. Check printers refreshes driver availability. If one submission fails, fix that queue, check again and use its individual button. For an uncertain result check both the Windows queue and physical output first. Never blindly resubmit both.
 
-The office desktop starts the helper automatically at Windows sign-in. A fresh clone does not install shortcuts. See [office installation](WINDOWS_INSTALLATION.md) and [recovery instructions](RECOVERY.md).
+The office desktop is configured to start the helper at Windows sign-in. Check for an existing helper before starting one manually. A fresh clone does not install shortcuts. See [office installation](WINDOWS_INSTALLATION.md) and [recovery instructions](RECOVERY.md).
 
 ## Stock and calibration
 
