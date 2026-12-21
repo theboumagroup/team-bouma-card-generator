@@ -7,13 +7,14 @@ The standalone generator is in use. [Phase 1](https://github.com/theboumagroup/t
 - The operator verified Word output, direct card and label printing, then one matching pair from a single click. See [media and calibration](docs/PRINTING.md).
 - The combined GitHub checks passed. Local Codex reported 22/22 browser tests on a serial rerun after a transient Chromium error. Both drivers were ready. Launching the Startup shortcut twice left one helper, with no jobs queued.
 - Windows sign-in startup is configured. At the next normal sign-in, check for one listener **before** opening the desktop shortcut, which can start the helper itself. A real sign-in was not confirmed in the installation report.
-- The desktop launcher's exact target and any supporting files still need local inventory. See [Windows installation](docs/WINDOWS_INSTALLATION.md) and [recovery](docs/RECOVERY.md).
 
 ## Recovery review · 21 December 2026
 
-The operator supplied the Startup Target. Its inline PowerShell coordinates launches with a named event and captures the helper link from stdout. The [recovery script](scripts/Install-CardShortcuts.ps1) reconstructs Desktop with the open flag enabled. The [inventory](docs/WINDOWS_INSTALLATION.md#shortcut-inventory-and-evidence) distinguishes observed and inferred fields.
+Local Codex inspected the clean office checkout at `5f8f3b0` and read both shortcuts through Windows COM. Their full arguments exactly matched PR #3 at `6467c8f`. Only the initial `$open` flag differs between the commands. See the [verified shortcut fields and runtime versions](docs/WINDOWS_INSTALLATION.md#shortcut-inventory-and-evidence) and [recovery under Restricted policy](docs/RECOVERY.md#manual-creation-under-restricted-policy).
 
-On Linux, the original PR head (`21ea223`, application `5f8f3b0`) passed a clean dependency install with the legacy Cypress download skipped, build, npm run check and all 22 Playwright tests. PowerShell 7.4 parsed both generated commands in preview. A mock check exercised owner and repeat invocations for both flags. No Windows profile was mounted. Windows PowerShell 5.1, actual shortcut properties, COM creation, event sharing, default browser handoff, sign-in and replacement-PC restore still need local verification. No physical jobs were requested or submitted.
+**The helper was inactive during inspection.** There was no listener on port 5000 and no matching helper process. The cause is unknown. This snapshot cannot establish whether sign-in startup succeeded. Both expected printer queues and matching x64 drivers were present, normal and empty. The inspector did not start anything, contact the helper, change settings or print.
+
+The earlier Linux build and 22 browser tests passed at `21ea223` (application `5f8f3b0`). Static comparison verifies saved commands only. Windows shortcut creation, actual event sharing and browser handoff on the replacement, normal sign-in and a full restore still need controlled tests. Before migration confirm vendor driver package versions and sources, tray and scaling settings, default browser profile, private backup date, preferences and custom fonts. Preserve private records outside GitHub. Physical testing requires separate approval.
 
 ## Deferred work
 

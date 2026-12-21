@@ -35,8 +35,12 @@ while($null -ne ($line=$p.StandardOutput.ReadLine())){
 $command = $command -replace '\r?\n *',''
 $target = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $plans = foreach ($item in @(
-    @{ Folder='Startup'; Name='Team Bouma Printing.lnk'; Flag='$False' }
-    @{ Folder='DesktopDirectory'; Name='Team Bouma Cards.lnk'; Flag='$True' }
+    @{ Folder='Startup'; Name='Team Bouma Printing.lnk'; Flag='$False'
+       Description='Team Bouma printing helper'
+       IconLocation=',0' }
+    @{ Folder='DesktopDirectory'; Name='Team Bouma Cards.lnk'; Flag='$True'
+       Description='Open Team Bouma Cards with local printing'
+       IconLocation=(Join-Path $env:SystemRoot 'System32\shell32.dll') + ',70' }
 )) {
     $folder = [Environment]::GetFolderPath($item.Folder)
     if (!$folder -and $Install) { throw "Missing Windows folder $($item.Folder)" }
@@ -49,6 +53,9 @@ $plans = foreach ($item in @(
         TargetPath = $target
         Arguments = '-NoLogo -NoProfile -Command "' + $code + '"'
         WorkingDirectory = $root
+        Description = $item.Description
+        IconLocation = $item.IconLocation
+        Hotkey = ''
         WindowStyle = 7 # Minimized
     }
 }
@@ -59,6 +66,12 @@ if ($env:OS -ne 'Windows_NT' -or !(Test-Path -LiteralPath $target)) {
 }
 [void](Get-Command npm.cmd -CommandType Application)
 [void](Get-Command node.exe -CommandType Application)
+function ConvertTo-ComparableIcon([string]$Icon) {
+    $value = [Environment]::ExpandEnvironmentVariables($Icon).Trim()
+    if (!$value -or $value -eq ',0') { return ',0' }
+    return ($value -replace '\s*,\s*', ',')
+}
+
 $shell = New-Object -ComObject WScript.Shell
 foreach ($plan in $plans) {
     $path = Join-Path $plan.Directory $plan.Name
@@ -71,9 +84,18 @@ foreach ($plan in $plans) {
     $link.Arguments = $plan.Arguments
     $link.WorkingDirectory = $plan.WorkingDirectory
     $link.WindowStyle = $plan.WindowStyle
+    $link.Description = $plan.Description
+    # Leave the Startup icon and both hotkeys at Windows defaults.
+    if ($plan.IconLocation -ne ',0') { $link.IconLocation = $plan.IconLocation }
     $link.Save()
     $saved = $shell.CreateShortcut($path)
-    foreach ($field in 'TargetPath','Arguments','WorkingDirectory','WindowStyle') {
+    foreach ($field in 'TargetPath','WorkingDirectory') {
+        if ($saved.$field -ine $plan.$field) { throw "Check $field on $path before use." }
+    }
+    if ((ConvertTo-ComparableIcon $saved.IconLocation) -ine (ConvertTo-ComparableIcon $plan.IconLocation)) {
+        throw "Check IconLocation on $path before use."
+    }
+    foreach ($field in 'Arguments','WindowStyle','Description','Hotkey') {
         if ($saved.$field -cne $plan.$field) { throw "Check $field on $path before use." }
     }
     Write-Host "Verified $path"

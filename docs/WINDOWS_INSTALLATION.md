@@ -8,7 +8,7 @@ Recorded from the 21 December 2026 Local Codex installation report. This describ
 | --- | --- |
 | Checkout | `%USERPROFILE%\team-bouma-card-generator` on branch `master` |
 | Sign-in shortcut | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Team Bouma Printing.lnk` (Windows+R, `shell:startup`) |
-| Everyday shortcut | **Team Bouma Cards** on the current user's Desktop. Use Windows+R, `shell:desktop` to locate it even if the Desktop is redirected. |
+| Everyday shortcut | `%USERPROFILE%\Desktop\Team Bouma Cards.lnk` on this PC. Use Windows+R, `shell:desktop` to locate it even if the Desktop is redirected. |
 | Local server | `http://127.0.0.1:5000` served by [server.mjs](../printing/server.mjs) |
 | Printer queues, trays, stock and placement | [windows.ps1](../printing/windows.ps1) |
 | Label layout, previews and submission | [print.js](../card/print.js) |
@@ -18,7 +18,7 @@ Recorded from the 21 December 2026 Local Codex installation report. This describ
 
 ## Everyday use
 
-At sign-in, Windows starts `npm.cmd run print` minimized in the checkout. No browser opens and no job should be sent. Double-click **Team Bouma Cards** to open the authenticated page. The shortcut also starts the helper if needed. Keep the minimized console running. Use the same browser profile each time.
+At sign-in, Windows is configured to start `npm.cmd run print` minimized in the checkout. No browser opens and no job should be sent. Double-click **Team Bouma Cards** to open the authenticated page. The shortcut also starts the helper if needed. Keep the minimized console running. Use the same browser profile each time.
 
 The helper generates a new private link each session. Reopen via the shortcut or the full console link after a refresh. The bare address opens the editor without print access. Never put the private link in GitHub, screenshots, bookmarks or support messages.
 
@@ -30,17 +30,32 @@ The helper generates a new private link each session. Reopen via the shortcut or
 
 ## Shortcut inventory and evidence
 
-The operator supplied the Startup Target on 21 December 2026. It contains the launcher **inline**. The [shortcut generator](../scripts/Install-CardShortcuts.ps1) preserves that command with normal PowerShell and regex escaping. It also builds a matching Desktop command. No separate launcher file is needed at runtime for this pair.
+On 21 December 2026 Local Codex read both saved links through `WScript.Shell` on the office PC at clean `master` revision `5f8f3b0`. Both complete argument strings matched the [generator](../scripts/Install-CardShortcuts.ps1) at `6467c8f` exactly. Only the initial `$open` flag differs between commands. The launcher is inline in each shortcut. Neither requires an additional custom launcher file. The generator is only for installation.
 
-| Field | Team Bouma Printing | Team Bouma Cards |
+| Verified field | Team Bouma Printing | Team Bouma Cards |
 | --- | --- | --- |
-| Location | Current user's Startup folder above | Current user's DesktopDirectory (possibly OneDrive redirected), `Team Bouma Cards.lnk` |
-| Target executable | `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` | Same (reconstructed) |
-| Arguments | `-NoLogo -NoProfile -Command "<inline code>"`, initial `$open=$False` | Same command with `$open=$True` (reconstructed) |
+| Location | Startup path above | Desktop path above, no redirection observed |
+| Target executable | `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` | Same |
+| Arguments | `-NoLogo -NoProfile -Command "<inline code>"`, initial `$open=$False` | Same with `$open=$True` |
 | Start in | `%USERPROFILE%\team-bouma-card-generator` | Same |
-| Run | Minimized | Minimized |
+| Run | Minimized (7) | Minimized (7) |
+| Description (Comment) | Team Bouma printing helper | Open Team Bouma Cards with local printing |
+| IconLocation | Default (`,0`) | `%SystemRoot%\System32\shell32.dll,70` |
+| Hotkey | Empty | Empty |
 
-The table gives the **recovery values**. Startup executable and arguments come from the supplied Target. Startup minimization and checkout location come from the installation report. Both Start in values follow from the checkout and the command's use of `$pwd.Path`. Neither shortcut's actual Start in field, the Desktop Target, its Run setting or any additional Desktop dependencies have been independently inspected. Preview the generator as described in [recovery](RECOVERY.md) for the full literal arguments, including the code inside the quotes.
+See [manual creation](RECOVERY.md#manual-creation-under-restricted-policy) for the complete arguments. Resolve known folders on each replacement PC. A redirected Desktop can differ from the observed path.
+
+### Installed runtime
+
+| Component | Office value |
+| --- | --- |
+| Node.js 24.22.1 | `%ProgramFiles%\nodejs\node.exe` |
+| npm 11.19.1 | `%ProgramFiles%\nodejs\npm.cmd` and `npm.ps1` in the same directory |
+| Git | `%ProgramFiles%\Git\cmd\git.exe` |
+| Windows PowerShell 5.1.26100.10248 | Target above, effective policy `Restricted` |
+| `%ComSpec%` | `%SystemRoot%\System32\cmd.exe` |
+
+Use `npm.cmd`. The shortcuts pass inline code with `-Command`. The Node helper also reads `printing\windows.ps1` as text and passes it via `-Command`. The standalone installer is a script file subject to execution policy. Leave policy unchanged.
 
 ### How one helper serves both shortcuts
 
@@ -61,9 +76,9 @@ foreach ($pair in @(
 )) {
     $path = Join-Path ([Environment]::GetFolderPath($pair.Folder)) $pair.Name
     if (Test-Path -LiteralPath $path -PathType Leaf) {
-        $ws.CreateShortcut($path) | Format-List FullName,TargetPath,Arguments,WorkingDirectory,WindowStyle
+        $ws.CreateShortcut($path) | Format-List FullName,TargetPath,Arguments,WorkingDirectory,WindowStyle,Description,IconLocation,Hotkey
     } else { Write-Warning "Missing $path" }
 }
 ```
 
-Compare against the preview. WindowStyle 7 means minimized, 1 normal. Follow any referenced files without executing them. Record sanitized differences and any extra dependencies in GitHub. A machine-local path may be redirected. Use the Windows folder APIs above to resolve it.
+Compare against the table and manual commands. WindowStyle 7 means minimized, 1 normal. Follow any referenced files without executing them. Record sanitized differences and any extra dependencies in GitHub. A machine-local path may be redirected. Use the Windows folder APIs above to resolve it.
