@@ -165,7 +165,7 @@ details {
   overflow: visible;
 }
 #handwriting {
-  padding: 4px;
+  padding: 4px 4px 4px 9px;
   width: 100%;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -215,4 +215,17 @@ a {
   .preview {
     order: 2;
   }
+}
+#labelPreview {
+  display: block;
+  width: 100%;
+  background: white;
+  border: 1px solid #dfe3dd;
+}
+.preview #cardResult,
+.preview #labelResult,
+.preview #labelHint {
+  color: #243d41;
+  font-weight: 600;
+  white-space: pre-line;
 }

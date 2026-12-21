@@ -30,12 +30,35 @@
               autocomplete="off"
               placeholder="John and Sarah" /></label
           ><label
-            >Mailing address (optional)<textarea
+            >Property address (reference only)<input
+              id="property"
+              autocomplete="off"
+          /></label>
+          <label
+            >Full mailing name(s) or company<input
+              id="mailName"
+              autocomplete="off"
+          /></label>
+          <label
+            >Current mailing address (street and unit)<textarea
               id="address"
-              rows="3"
-              placeholder="Street, municipality, province, postal code"
+              autocomplete="off"
+              rows="2"
+              placeholder="204-123 Example Street"
             ></textarea>
           </label>
+          <label
+            >Additional mailing line (optional)<input
+              id="extra"
+              autocomplete="off"
+          /></label>
+          <label>Municipality<input id="city" autocomplete="off" /></label>
+          <div class="settings">
+            <label
+              >Province (ON)<input id="province" autocomplete="off"
+            /></label>
+            <label>Postal code<input id="postal" autocomplete="off" /></label>
+          </div>
         </div>
         <button id="update-recipient" class="secondary">
           Update recipient in message
@@ -153,6 +176,29 @@
           The fold guide and sheet outline are preview-only. The upper half
           stays blank.
         </p>
+        <h2>Mailing label</h2>
+        <p>DYMO 30251 &middot; 3.5 &times; 1.125 inches</p>
+        <canvas
+          id="labelPreview"
+          width="2100"
+          height="675"
+          aria-label="Mailing label preview"
+        ></canvas>
+        <p id="labelHint" role="status"></p>
+        <h2>Direct printing</h2>
+        <p>
+          Canon TS700 series &middot; Rear Tray &mdash;
+          <span id="cardReady"></span>
+        </p>
+        <p id="cardResult" role="status"></p>
+        <p>DYMO LabelWriter 450 &mdash; <span id="labelReady"></span></p>
+        <p id="labelResult" role="status"></p>
+        <button id="refresh" class="secondary">Check printers</button>
+        <div class="actions">
+          <button id="both">Print Card &amp; Label</button>
+          <button id="card" class="secondary">Print Card</button>
+          <button id="label" class="secondary">Print Label</button>
+        </div>
       </section>
     </main>
     <dialog id="manager"

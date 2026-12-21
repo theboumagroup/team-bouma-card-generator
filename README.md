@@ -1,10 +1,10 @@
 # Team Bouma Card Generator
 
-A standalone, local-first tool for handwritten thank-you cards. Choose a saved template, enter recipient names, edit a working message, and download a **7 × 10 inch portrait Word document**. Handwriting always prints in the lower 7 × 5 inch panel, below the horizontal fold at 5 inches; the upper half stays blank. No account, database, backend, analytics, or Team Bouma/DYMO integration is required.
+A standalone, local-first tool for handwritten thank-you cards. Choose a saved template, enter recipient names, edit a working message, and download a **7 × 10 inch portrait Word document**. Handwriting always prints in the lower 7 × 5 inch panel, below the horizontal fold at 5 inches; the upper half stays blank. Word export works independently. For Windows direct printing, see [printer setup and verification](docs/PRINTING.md).
 
 Based on [Text to Handwriting by Saurabh Daware](https://github.com/saurabhdaware/text-to-handwriting). Original **MIT licence and Copyright (c) 2020 Saurabh Daware** are preserved in [LICENSE](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for library and font licences.
 
-## Run locally
+## Run locally for Word export or development
 
 Use Node 24 and npm 11 (tested). From this checkout:
 
@@ -74,9 +74,9 @@ Original Cypress tests remain at `tests/generateImage.spec.js`, targeting `/lega
 
 ## Known limitations / physical acceptance
 
-- DOCX XML dimensions, single-section structure, image anchors, transparency, lack of printable text/headers/footers, a minimal single anchor paragraph, and resolution are tested. **Microsoft Word and a physical printer are unavailable here**: final opening, pagination, printer-feed orientation and alignment need the calibration process above. XML checks cannot certify every Word version/driver.
+- DOCX XML dimensions, single-section structure, image anchors, transparency, lack of printable text/headers/footers, a minimal single anchor paragraph, and resolution are tested. The Phase 1 Word output was physically tested by Mike. Direct printing needs separate physical validation. XML checks cannot certify every Word version/driver.
 - Each export contains one anchored image on one logical card page. Word renders it as an image, not editable/selectable handwriting text. Long content is blocked, not split into extra cards.
 - Bundled fonts cover Latin text; other scripts require an appropriately licensed custom font. The original Hindi font remains only in the legacy fixture. Custom font upload is not persisted between sessions.
-- Legacy PDF/PNG controls remain in the regression fixture; the simplified card workflow exports Word only. There is no card PDF export in Phase 1.
+- Legacy PDF/PNG controls remain in the regression fixture; the card workflow supports Word and optional direct printing. There is no card PDF export in Phase 1.
 - Local browser storage is not a backup or central database. No client information is intentionally persisted by the app unless the user explicitly types it into and saves a reusable template.
-- New card code is separate in `card/storage.js`, `card/app.js` and `card/export.js`. Recipient data is a `{firstNames, address}` record ready for future adapters; no integration endpoints or label printer dependencies were added.
+- New card code is separate in `card/storage.js`, `card/app.js` and `card/export.js`. Direct printing uses `card/print.js` and the optional Windows helper in `printing/`. The transaction application remains separate.
