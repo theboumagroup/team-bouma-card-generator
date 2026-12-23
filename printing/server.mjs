@@ -1,3 +1,5 @@
+import { officeRoute } from './office.mjs';
+import { windowsPair } from './pairing.mjs';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -5,22 +7,49 @@ import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 const script = readFileSync(new URL('./windows.ps1', import.meta.url), 'utf8');
-export function windows(request) {
+const hostedScript =
+  `trap {
+  if (!$officeSubmitting) { [Console]::WriteLine('rejected') }
+  exit 1
+}
+` + script;
+
+// A killed process may have spooled before we received any stdout.
+export function hostedOutcome(code, output) {
+  if (code === 0 && output.trim() === 'submitting\nqueued') return 'queued';
+  if (code === 1 && output.trim() === 'rejected') return 'unavailable';
+  return 'unknown';
+}
+
+export function windows(request, hosted = false) {
   return new Promise((resolve) => {
     const child = spawn(
       'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-Command', script],
-      { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        hosted ? hostedScript : script
+      ],
+      {
+        windowsHide: true,
+        timeout: hosted ? 30000 : 0,
+        stdio: ['pipe', 'pipe', 'ignore']
+      }
     );
     let output = '';
     child.stdout.on('data', (chunk) => {
       output += chunk;
     });
     child.stdin.on('error', () => {});
-    child.on('error', () => resolve('unavailable'));
+    child.on('error', () =>
+      resolve(hosted && child.pid ? 'unknown' : 'unavailable')
+    );
     child.on('close', (code) =>
       resolve(
-        code === 0
+        hosted
+          ? hostedOutcome(code, output.replaceAll('\r', ''))
+          : code === 0
           ? request.mode === 'print'
             ? output.includes('queued')
               ? 'queued'
@@ -67,7 +96,8 @@ function valid(job) {
     data.readUInt32BE(20) === h
   );
 }
-export function service(token, run = windows) {
+export function service(token, run = windows, pairing) {
+  const office = officeRoute(pairing, run, valid);
   const jobs = new Map();
   return createServer(async (req, res) => {
     const host = '127.0.0.1:' + req.socket.localPort;
@@ -84,6 +114,7 @@ export function service(token, run = windows) {
     );
     try {
       if (req.headers.host !== host) return reply(403);
+      if (req.url === '/office') return await office(req, res, reply);
       if (req.method === 'GET' && assets.has(req.url)) {
         const file = req.url === '/' ? '/index.html' : req.url;
         const bytes = readFileSync(new URL('..' + file, import.meta.url));
@@ -137,7 +168,7 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   const token = randomBytes(32).toString('hex');
-  service(token).listen(5000, '127.0.0.1', () =>
+  service(token, windows, windowsPair()).listen(5000, '127.0.0.1', () =>
     console.log(
       'Private print link (Ctrl+C to stop)\nhttp://127.0.0.1:5000/#print=' +
         token

@@ -79,3 +79,11 @@ Use the [read-only property check](WINDOWS_INSTALLATION.md#read-only-check-on-th
 ## What stays outside GitHub
 
 Keep versioned private exports after template changes and before migration. Verify the template count and representative messages after import. The importer adds copies to seeded examples and allows 200 templates total and 2 MB per import. Keep licensed custom font originals for re-upload, unsaved text if needed, exported documents, preference values and any driver calibration records separately. Reinstall drivers and check queue names, stock, tray, form and scaling against [PRINTING.md](PRINTING.md). Do not copy credentials, browser sessions, private links or spool files. Rebuild `node_modules` and `dist` from the lockfile and source. Recreate shortcuts under the new account instead of copying old absolute paths.
+
+## Optional pairing recovery
+
+The standalone installation needs neither a paired account nor office files. Never include the office key or journal in templates or Git. They are bound to one computer and production workspace. If the helper is unavailable, reconcile all in-flight actions against queues and physical output before using another route.
+
+For rollback, stop the idle helper, disable the hosted pairing on the application side under separate approval and preserve the protected directory privately outside its active path. Return to the previously recorded clean helper revision, rebuild and use the same Startup/Desktop shortcuts. Verify local authentication, previews and Word export with fictional data. No changes to printers, shortcuts, templates or browser profile are needed.
+
+On replacement, loss, corrupted journal, suspected exposure or stale backup, retire the old key on both ends. Never copy an old pairing, recreate a missing journal under the old key, or run two helpers sharing credentials. Preserve evidence and [enroll afresh](WINDOWS_INSTALLATION.md#optional-hosted-printing) with a new secret after approval.
