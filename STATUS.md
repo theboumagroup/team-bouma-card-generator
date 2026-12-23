@@ -16,6 +16,8 @@ Local Codex inspected the clean office checkout at `5f8f3b0` and read both short
 
 The earlier Linux build and 22 browser tests passed at `21ea223` (application `5f8f3b0`). Static comparison verifies saved commands only. Windows shortcut creation, actual event sharing and browser handoff on the replacement, normal sign-in and a full restore still need controlled tests. Before migration confirm vendor driver package versions and sources, tray and scaling settings, default browser profile, private backup date, preferences and custom fonts. Preserve private records outside GitHub. Physical testing requires separate approval.
 
-## Deferred work
+## Optional attended printing candidate · 23 December 2026
 
-The main Team Bouma app remains separate. The future workflow should offer several editable messages per occasion, populate names and the current mailing address, then send the reviewed card and label together. The standalone helper currently requires its local session. No hosted connection or automatic template backup is documented.
+The `feat/office-print` candidate based on `925ff8b` adds a separately authenticated office route for Team Bouma. See [the protocol](docs/PRINTING.md#optional-attended-hosted-printing) and [Local Codex checklist](docs/WINDOWS_INSTALLATION.md#optional-hosted-printing). The standalone editor, private session and shortcuts remain independent. Pairing is off by default.
+
+Cloud verification uses Node 24 on Linux, build and syntax checks, Chromium and fictional submissions with injected Windows confirmation and printer outcomes. The pull request records the exact checked revision. No office inspection, installation, driver call, Windows ACL or dialog exercise, real sign-in, physical print or restore is claimed. Local pairing, browser access, observed startup and stock acceptance remain separately gated.

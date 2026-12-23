@@ -82,3 +82,44 @@ foreach ($pair in @(
 ```
 
 Compare against the table and manual commands. WindowStyle 7 means minimized, 1 normal. Follow any referenced files without executing them. Record sanitized differences and any extra dependencies in GitHub. A machine-local path may be redirected. Use the Windows folder APIs above to resolve it.
+
+## Optional hosted printing
+
+Local Codex checklist, only after separate installation approval. No shortcut, driver, execution-policy or firewall change is needed.
+
+1. Inspect the existing setup above, including the current listener owner, shortcuts, profile, template backup, offsets, driver names, stock, clean checkout and rollback revision. Preserve local edits. Confirm the paired app release, authorized production workspace and one Windows account. Stop if another process owns port 5000. Stop the existing helper when idle and update to the reviewed helper revision using [recovery instructions](RECOVERY.md). Leave both original shortcuts unchanged.
+2. Use local NTFS outside sync and source control. Provision one new, independent random 32-byte secret through approved private secret handling with the application administrator. Never use the local session token or a trial key. Do not paste secrets in commands, chat or logs. The following is a **one-time** PowerShell 5.1 procedure from the reviewed checkout, under the intended non-elevated Windows account. Stop on any error. Use a private session without recording. If the directory already exists, stop for reconciliation.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$dir = Join-Path $env:LOCALAPPDATA TeamBoumaPrinting
+if (Test-Path -LiteralPath $dir) { throw 'Existing pairing directory' }
+$null = New-Item -ItemType Directory -Path $dir
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = New-Object Security.AccessControl.DirectorySecurity
+$acl.SetOwner($sid)
+$acl.SetAccessRuleProtection($true,$false)
+$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
+  $sid, 'FullControl', 'ContainerInherit, ObjectInherit', 'None', 'Allow'))
+Set-Acl -LiteralPath $dir -AclObject $acl
+$workspace = Read-Host 'Approved production workspace UUID'
+$secret = Read-Host 'Paired 64 lowercase hex key' -AsSecureString
+try {
+  $pair = @{workspace=$workspace; key=[PSCredential]::new('office',$secret).GetNetworkCredential().Password}
+  $pair | ConvertTo-Json -Compress | node --input-type=module -e "
+    import {readFileSync,writeFileSync} from 'node:fs';
+    import {join} from 'node:path';
+    import {initializeJournal} from './printing/office.mjs';
+    const dir = join(process.env.LOCALAPPDATA,'TeamBoumaPrinting');
+    const pair = JSON.parse(readFileSync(0,'utf8'));
+    initializeJournal({...pair,journal:join(dir,'office.log')});
+    writeFileSync(join(dir,'office.json'),JSON.stringify(pair),{flag:'wx',flush:true});
+  "
+  if ($LASTEXITCODE) { throw 'Incomplete pairing' }
+} finally { $pair=$null; $secret.Dispose() }
+```
+
+3. Verify access privately. The only fields of `%LOCALAPPDATA%\TeamBoumaPrinting\office.json` are `workspace` (lowercase UUID) and `key` (64 lowercase hexadecimal characters). This file contains a secret in plaintext. Only the intended account must own and have access to the directory and both files. No links, inherited broad permissions or shared folders. At launch the helper checks ownership and access rules. Its sibling `office.log` is mandatory. Stop the helper before changing any pairing material.
+4. Start through the existing Startup shortcut. Confirm one loopback listener and no jobs. Check the Desktop shortcut reuses it and the local editor, Word export and previews still work. Verify one listener at the next normal sign-in before opening Desktop. Use fictional content in a saved production card only under separate acceptance approval. Verify authenticated connection, no automatic printing, No/timeout cancellation and no queue activity. Confirm practice remains simulated. Refuse unexpected dialogs. If the browser blocks local access or the prompt is unavailable, preserve security settings and use the standalone fallback.
+5. **Physical approval separately required.** Check both previews. Test a single card and label, then one pair. Verify exactly one of each intended output. Confirm Canon TS702a rear tray, 7 × 10 stock, fold and lower panel, “Hi” spacing before the first name, signature placement and handwriting line spacing. Verify DYMO LabelWriter 450 with 30251 stock, position, readable postal lines and no skipped labels. Compare queue and actual outputs to history. Never use an uncertain result for retry practice. Record sanitized pass/hold evidence and both revisions.
+6. For rollback or pairing loss follow [optional pairing recovery](RECOVERY.md#optional-pairing-recovery).

@@ -61,6 +61,7 @@ try {
     }
     if ($request.mode -cne 'print') { throw 'Invalid operation' }
     $doc.add_PrintPage($draw)
+    $officeSubmitting = $true
     [Console]::WriteLine('submitting')
     $doc.Print()
     [Console]::WriteLine('queued')
